@@ -10,7 +10,7 @@ Cổng tra cứu nhà ở xã hội sử dụng PHP thuần, SQLite, HTML, CSS v
 
 | Biến | Giá trị mặc định hoặc mục đích |
 | --- | --- |
-| NOXH_APP_URL | http://localhost/nha_xahoi. Khi triển khai, điền URL HTTPS chính thức và đường dẫn cài đặt, nếu có. |
+| NOXH_APP_URL | Mặc định web tự nhận tên miền và thư mục của `index.php`. Đặt URL HTTPS chính thức nếu cần cố định canonical hoặc sử dụng proxy đổi đường dẫn. |
 | NOXH_SQLITE_PATH | Đường dẫn tuyệt đối tới tệp SQLite nếu dùng vị trí khác. Đặt thư mục lưu trữ ngoài vùng truy cập web khi triển khai công khai. |
 | NOXH_CONTACT_EMAIL | Email nhận phản hồi hiển thị trên trang Liên hệ. |
 | NOXH_TRAFFIC_ENABLED | 1 để bật thống kê, 0 để tắt. |
@@ -32,8 +32,9 @@ Lệnh giữ dự án, địa phương, cẩm nang, cấu hình quảng cáo, l�
 
 ## Triển khai
 
+- Khi cài trong một thư mục con, tải cả thư mục `assets` và tệp ẩn `.htaccess` cùng cấp với `index.php`. Ví dụ, cài tại `public_html/tracuunhaoxahoi` rồi truy cập `/tracuunhaoxahoi/`. Nếu hosting đã có `NOXH_APP_URL` cũ, xóa biến để tự nhận đường dẫn hoặc cập nhật thành `https://tt-hub.io.vn/tracuunhaoxahoi` cho tên miền này.
 - Dùng chứng chỉ TLS trên Apache và hostname chính thức trong virtual host. Nếu chạy sau proxy kết thúc TLS, cấu hình lớp chuyển HTTPS ở proxy và chuyển thông tin scheme chỉ qua cấu hình proxy đáng tin cậy để tránh vòng lặp. Cấu hình mặc định của .htaccess dành cho HTTPS tại Apache hoặc loopback XAMPP.
-- /sitemap.xml liệt kê nội dung đã xuất bản. Đường dẫn canonical trỏ vào NOXH_APP_URL. Với cài đặt trong thư mục con, cấu hình robots.txt của toàn tên miền để khai báo sitemap của thư mục đó.
+- /sitemap.xml liệt kê nội dung đã xuất bản. Canonical dùng địa chỉ tự nhận hoặc giá trị `NOXH_APP_URL` nếu đã đặt. Với cài đặt trong thư mục con, cấu hình robots.txt của toàn tên miền để khai báo sitemap của thư mục đó.
 - Tailwind qua Play CDN được giữ theo yêu cầu. CSS cục bộ tải trực tiếp và bao phủ bố cục. Có thể tắt Play CDN bằng biến môi trường khi ưu tiên tốc độ lúc đưa lên production. Chart.js chỉ được tải ở trang tính vay và dashboard.
 - Quảng cáo mặc định tắt. Admin hỗ trợ mã trong head, trong bài và sidebar. Chỉ dán mã của đối tác tin cậy. Khi dùng AdSense, dùng mã tài khoản thực, thiết lập ads.txt và cấu hình quyền riêng tư/cơ chế đồng ý phù hợp với đối tượng người truy cập.
 - Unique Visitors dựa trên mã khách theo cookie. Bot được nhận diện theo User-Agent. Thiết lập chu kỳ dọn traffic_logs dựa trên chính sách lưu trữ của đơn vị vận hành và cập nhật chính sách bảo mật công khai tương ứng.
