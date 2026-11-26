@@ -7,5 +7,6 @@
         <label>Email<input name="email" type="email" required maxlength="254" value="<?= e($email) ?>" autocomplete="username"></label>
         <label>Mật khẩu<input name="password" type="password" required maxlength="72" autocomplete="current-password"></label>
         <button class="button wide">Đăng nhập</button>
+        <?php if ($canRecover): ?><a href="<?= e(url('/admin/khoi-phuc-mat-khau')) ?>">Quên mật khẩu?</a><?php endif ?>
     </form>
 </div>

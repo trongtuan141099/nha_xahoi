@@ -16,9 +16,24 @@ Cổng tra cứu nhà ở xã hội sử dụng PHP thuần, SQLite, HTML, CSS v
 | NOXH_TRAFFIC_ENABLED | 1 để bật thống kê, 0 để tắt. |
 | NOXH_TAILWIND_CDN | 1 để tải Tailwind Play CDN, 0 để dùng CSS cục bộ. |
 | NOXH_ADMIN_SETUP_CODE | Mã bí mật ngẫu nhiên ít nhất 24 ký tự dùng để đăng ký quản trị lần đầu qua tên miền. Bỏ trống nếu thiết lập trực tiếp trên máy XAMPP bằng localhost. |
+| NOXH_ADMIN_RECOVERY_CODE | Mã khôi phục dùng một lần. Chọn chuỗi ngẫu nhiên từ 32 đến 128 ký tự gồm chữ cái, chữ số, `-` hoặc `_`. |
+| NOXH_GOOGLE_SITE_VERIFICATION | Giá trị `content` của thẻ xác minh Google nếu chọn phương thức thẻ HTML. |
 
 4. Trên máy XAMPP, mở [trang quản trị](http://localhost/nha_xahoi/admin). Khi chưa có quản trị viên, trang sẽ mở biểu mẫu đăng ký. Nhập tên, email và mật khẩu tạm, rồi đăng nhập và đổi sang mật khẩu mới để vào dashboard. Đăng ký đóng ngay sau khi tài khoản đầu tiên được tạo. Khi thiết lập qua tên miền HTTPS, cấu hình `NOXH_ADMIN_SETUP_CODE` trong môi trường Apache và nhập mã vào biểu mẫu. Xóa biến này sau khi hoàn tất thiết lập.
 5. PHP cần quyền ghi vào `uploads/projects` và thư mục `upload_tmp_dir` được đặt ngoài vùng truy cập web. Để nhận ảnh tối đa 8 MB, đặt `upload_max_filesize` ít nhất 8M và `post_max_size` lớn hơn, ví dụ 10M. Bật `log_errors` và tắt `display_errors` ở máy chủ công khai.
+
+## Quên mật khẩu quản trị
+
+Khi chuyển tệp SQLite từ máy cũ lên hosting, tài khoản và mật khẩu gần nhất trong tệp đó tiếp tục được dùng. SQLite chỉ lưu bản băm nên khôi phục sẽ đặt mật khẩu mới. Khi dùng SQLite mới, tạo tài khoản đầu tiên theo bước cài đặt bằng `NOXH_ADMIN_SETUP_CODE`.
+
+1. Đặt `NOXH_ADMIN_RECOVERY_CODE` trong cấu hình môi trường PHP của hosting. Nếu Apache cho phép `SetEnv` trong `.htaccess`, có thể thêm dòng sau vào **bản `.htaccess` trên hosting** và thay phần `MA_NGAU_NHIEN_CUA_BAN` bằng mã sinh từ trình quản lý mật khẩu. Giữ mã trong trình quản lý mật khẩu và tránh đưa vào kho Git.
+
+   ```apache
+   SetEnv NOXH_ADMIN_RECOVERY_CODE "MA_NGAU_NHIEN_CUA_BAN"
+   ```
+
+2. Mở trang đăng nhập Admin qua HTTPS, chọn **Quên mật khẩu?**, rồi nhập email quản trị, mã khôi phục và mật khẩu mới. Mã có hiệu lực cho tài khoản quản trị đang hoạt động trên bản cài đặt đó.
+3. Đăng nhập bằng mật khẩu mới. Mã đã dùng bị đánh dấu trong SQLite, các phiên đăng nhập cũ hết hiệu lực. Xóa biến môi trường sau khi sử dụng hoặc tạo mã ngẫu nhiên khác để chuẩn bị cho lần sau.
 
 ## Chuyển dữ liệu từ MySQL hoặc MariaDB cũ
 
@@ -40,6 +55,22 @@ Lệnh giữ dự án, địa phương, cẩm nang, cấu hình quảng cáo, l�
 - Unique Visitors dựa trên mã khách theo cookie. Bot được nhận diện theo User-Agent. Thiết lập chu kỳ dọn traffic_logs dựa trên chính sách lưu trữ của đơn vị vận hành và cập nhật chính sách bảo mật công khai tương ứng.
 - Để sao lưu thủ công, tạm dừng các tiến trình đang ghi rồi sao chép tệp SQLite và thư mục `uploads/projects`. Giữ bản sao ở nơi riêng tư vì tệp chứa tài khoản, cấu hình quảng cáo và thống kê truy cập.
 - Công cụ điều kiện dùng ngưỡng tham chiếu theo Nghị định 136/2026/NĐ-CP cho nhóm áp dụng. Khi quy định hoặc biểu mẫu thay đổi, cập nhật assets/js/eligibility.js và nguồn tham chiếu trong trang công cụ.
+
+## Google Search Console và favicon
+
+1. Với bản cài hiện tại, thêm tài sản **Tiền tố URL** `https://tt-hub.io.vn/tracuunhaoxahoi/`. Nếu Google cấp tệp HTML, tải nguyên tệp lên thư mục chứa `index.php` và mở đúng địa chỉ mà Google chỉ định trước khi bấm xác minh. Nếu chọn thẻ HTML, đặt giá trị `content` vào `NOXH_GOOGLE_SITE_VERIFICATION`. Giữ phương thức xác minh sau khi hoàn tất. [Hướng dẫn xác minh](https://support.google.com/webmasters/answer/9008080)
+2. Gửi `https://tt-hub.io.vn/tracuunhaoxahoi/sitemap.xml` trong mục **Sơ đồ trang web**. Dùng **Kiểm tra URL** với trang chủ và các trang cốt lõi. Nếu quản lý thư mục gốc của tên miền, có thể thêm dòng `Sitemap: https://tt-hub.io.vn/tracuunhaoxahoi/sitemap.xml` vào `robots.txt` cấp tên miền. [Hướng dẫn sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+3. Icon dùng chung ở `assets/img/an-cu-noxh.png` (192 × 192). Google hỗ trợ favicon và tên website ở cấp tên miền hoặc tên miền phụ. Nếu giữ thư mục `/tracuunhaoxahoi/`, favicon trên Google dùng chung với `tt-hub.io.vn`. Để dùng icon này cho cả tên miền, trang chủ tên miền cần truy cập được và xuất thẻ `<link rel="icon" href="/tracuunhaoxahoi/assets/img/an-cu-noxh.png">`. Nếu muốn nhận diện riêng, phân phối cổng tại gốc một tên miền phụ. Khi ứng dụng ở gốc, trang chủ tự xuất `WebSite` JSON-LD. [Favicon trên Google](https://developers.google.com/search/docs/appearance/favicon-in-search) · [Tên website trên Google](https://developers.google.com/search/docs/appearance/site-names)
+
+| Cụm truy vấn cần theo dõi | Trang ưu tiên |
+| --- | --- |
+| tra cứu dự án nhà ở xã hội, dự án NOXH đang nhận hồ sơ | Trang chủ |
+| nhà ở xã hội Đồng Nai, nhà ở xã hội TP.HCM, nhà ở xã hội Bình Dương | Trang tỉnh hoặc khu vực tương ứng |
+| điều kiện mua nhà ở xã hội | Công cụ kiểm tra điều kiện |
+| hồ sơ mua nhà ở xã hội gồm những gì, thủ tục mua NOXH | Cẩm nang và bài chuẩn bị hồ sơ |
+| tính lãi vay nhà ở xã hội, tính tiền trả góp NOXH | Công cụ tính vay |
+
+Đây là các cụm theo nhu cầu người tìm. Khi báo cáo **Hiệu suất** có dữ liệu, đối chiếu truy vấn và trang đích theo lượt hiển thị, lượt nhấp và CTR để chọn nội dung cần mở rộng. Google có thể chọn tiêu đề, đoạn mô tả và cách hiển thị phù hợp với từng truy vấn. [Tiêu đề trong kết quả tìm kiếm](https://developers.google.com/search/docs/appearance/title-link) · [Đoạn mô tả](https://developers.google.com/search/docs/appearance/snippet)
 
 ## Ảnh minh họa
 

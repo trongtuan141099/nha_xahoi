@@ -2,8 +2,8 @@
     <div class="container hero-inner">
         <div class="hero-copy">
             <p class="eyebrow">CỔNG THÔNG TIN NHÀ Ở XÃ HỘI</p>
-            <h1>Tìm nhà ở xã hội<br><span>hợp với bạn.</span></h1>
-            <p>Tra cứu dự án, theo dõi đợt nhận hồ sơ và ước tính khoản vay trước khi quyết định.</p>
+            <h1>Tra cứu dự án<br><span>nhà ở xã hội</span></h1>
+            <p>Xem dự án theo tỉnh thành, theo dõi lịch nhận hồ sơ, kiểm tra điều kiện mua và tính khoản vay dự kiến.</p>
         </div>
         <div class="hero-image">
             <img src="<?= e(url('/assets/img/city.webp')) ?>" width="960" height="640" fetchpriority="high"
@@ -35,7 +35,7 @@
 <div class="container home-sections">
     <section id="du-an">
         <div class="section-heading">
-            <div><h2><?= $isFiltered ? 'Kết quả tìm kiếm' : 'Dự án nổi bật' ?></h2>
+            <div><h2><?= $isFiltered ? 'Kết quả tìm kiếm' : 'Dự án nhà ở xã hội nổi bật' ?></h2>
                 <p><?= e($projects['total']) ?> dự án</p></div>
             <?php if ($isFiltered): ?><a href="<?= e(url('/#du-an')) ?>">Xóa bộ lọc</a><?php endif ?>
         </div>
@@ -66,9 +66,24 @@
         </div>
     </section>
     <section>
-        <div class="section-heading"><h2>Cẩm nang thủ tục</h2><a href="<?= e(url('/cam-nang')) ?>">Xem cẩm nang</a></div>
+        <div class="section-heading"><h2>Cẩm nang hồ sơ và thủ tục</h2><a href="<?= e(url('/cam-nang')) ?>">Xem cẩm nang</a></div>
         <div class="guide-grid">
             <?php foreach ($guides as $guide) require __DIR__ . '/partials/guide-card.php'; ?>
         </div>
     </section>
+    <?php if (!$isFiltered && $projects['page'] === 1): ?>
+        <section id="cau-hoi-thuong-gap">
+            <div class="section-heading"><h2>Câu hỏi thường gặp khi mua nhà ở xã hội</h2></div>
+            <div class="panel article-panel prose">
+                <h3>Làm sao biết dự án nào đang nhận hồ sơ?</h3>
+                <p>Chọn tỉnh thành và trạng thái <strong>Đang nhận hồ sơ</strong> ở bộ lọc. Trước khi nộp, mở nguồn công bố trên trang dự án để kiểm tra đợt tiếp nhận, hạn nộp và nơi nhận hồ sơ.</p>
+                <h3>Tôi có đủ điều kiện mua nhà ở xã hội không?</h3>
+                <p>Điều kiện áp dụng tùy nhóm đối tượng, tình trạng nhà ở và thu nhập. Dùng <a href="<?= e(url('/cong-cu/kiem-tra-dieu-kien')) ?>">công cụ kiểm tra điều kiện mua</a> để rà soát sơ bộ trường hợp của bạn và biết giấy tờ cần đối chiếu.</p>
+                <h3>Hồ sơ mua nhà ở xã hội gồm những gì?</h3>
+                <p>Bắt đầu với đơn đăng ký theo mẫu và giấy tờ chứng minh nhóm đối tượng. Tùy trường hợp, bạn cần thêm giấy tờ chứng minh điều kiện về nhà ở hoặc thu nhập. Xem <a href="<?= e(url('/cam-nang/chuan-bi-ho-so-mua-nha-o-xa-hoi')) ?>">hướng dẫn chuẩn bị hồ sơ</a> trước khi lấy mẫu của đợt tiếp nhận.</p>
+                <h3>Vay mua nhà ở xã hội thì trả bao nhiêu mỗi tháng?</h3>
+                <p>Số tiền trả phụ thuộc giá căn hộ, phần trả trước, thời hạn và lãi suất. <a href="<?= e(url('/cong-cu/tinh-lai-vay-noxh')) ?>">Công cụ tính lãi vay nhà ở xã hội</a> cho phép so sánh hai phương pháp trả nợ và tải lịch trả góp theo tháng.</p>
+            </div>
+        </section>
+    <?php endif ?>
 </div>

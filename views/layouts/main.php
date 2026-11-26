@@ -3,12 +3,21 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($title) ?> | An Cư NOXH</title>
+    <?php $pageTitle = $title === NOXH_SITE_NAME ? $title : $title . ' | ' . NOXH_SITE_NAME; ?>
+    <title><?= e($pageTitle) ?></title>
     <?php if ($description !== ''): ?><meta name="description" content="<?= e($description) ?>"><?php endif ?>
-    <?php if ($noindex || $admin): ?><meta name="robots" content="noindex, follow"><?php endif ?>
+    <?php if ($admin): ?><meta name="robots" content="noindex, nofollow">
+    <?php elseif ($noindex): ?><meta name="robots" content="noindex, follow">
+    <?php else: ?><meta name="robots" content="max-image-preview:large"><?php endif ?>
+    <link rel="icon" type="image/png" sizes="192x192" href="<?= e(url(NOXH_LOGO)) ?>">
+    <link rel="apple-touch-icon" href="<?= e(url(NOXH_LOGO)) ?>">
+    <?php if (!$admin && !$noindex && $path === '/' && ($verificationToken = google_verification_token())): ?>
+        <meta name="google-site-verification" content="<?= e($verificationToken) ?>">
+    <?php endif ?>
     <?php if ($path && !$admin): ?>
         <link rel="canonical" href="<?= e(absolute_url($path)) ?>">
-        <meta property="og:type" content="<?= $image || count($schema) > 1 ? 'article' : 'website' ?>">
+        <meta property="og:type" content="<?= $openGraphType === 'article' ? 'article' : 'website' ?>">
+        <meta property="og:site_name" content="<?= e(NOXH_SITE_NAME) ?>">
         <meta property="og:locale" content="vi_VN">
         <meta property="og:title" content="<?= e($title) ?>">
         <meta property="og:description" content="<?= e($description) ?>">
@@ -31,7 +40,7 @@
 <header class="site-header">
     <div class="container header-inner">
         <a class="brand" href="<?= e(url()) ?>">
-            <span class="brand-icon" aria-hidden="true">⌂</span>
+            <img class="brand-icon" src="<?= e(url(NOXH_LOGO)) ?>" width="38" height="38" alt="">
             <span>An Cư <strong>NOXH</strong></span>
         </a>
         <nav class="main-nav" aria-label="<?= $admin ? 'Điều hướng quản trị' : 'Điều hướng chính' ?>">
@@ -64,7 +73,7 @@
 <footer class="site-footer">
     <div class="container footer-inner">
         <div>
-            <a class="brand" href="<?= e(url()) ?>"><span class="brand-icon" aria-hidden="true">⌂</span><span>An Cư <strong>NOXH</strong></span></a>
+            <a class="brand" href="<?= e(url()) ?>"><img class="brand-icon" src="<?= e(url(NOXH_LOGO)) ?>" width="38" height="38" alt=""><span>An Cư <strong>NOXH</strong></span></a>
             <p>Tra cứu dự án và chuẩn bị hồ sơ nhà ở xã hội.</p>
         </div>
         <nav class="footer-links" aria-label="Thông tin website">

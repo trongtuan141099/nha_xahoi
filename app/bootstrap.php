@@ -40,7 +40,8 @@ function redirect(string $path, int $code = 303): void
 function render(string $view, array $data = []): void
 {
     $data += ['title' => 'An Cư NOXH', 'description' => '', 'path' => null, 'scripts' => [],
-        'crumbs' => [], 'schema' => [], 'ads' => [], 'admin' => false, 'noindex' => false, 'image' => null];
+        'crumbs' => [], 'schema' => [], 'ads' => [], 'admin' => false, 'noindex' => false, 'image' => null,
+        'openGraphType' => 'website'];
     extract($data, EXTR_SKIP);
     $viewRoot = dirname(__DIR__) . '/views';
     ob_start();

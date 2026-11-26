@@ -1,6 +1,7 @@
 <?php
 
 require __DIR__ . '/../services/Auth.php';
+require __DIR__ . '/../services/AdminRecovery.php';
 require __DIR__ . '/../services/ProjectImage.php';
 require __DIR__ . '/../repositories/AdminContent.php';
 
@@ -20,6 +21,18 @@ function admin_dispatch(string $path, string $method): void
             not_found();
         }
         admin_register_page($method, $mode);
+        return;
+    }
+    if ($path === '/admin/khoi-phuc-mat-khau') {
+        admin_methods($method, ['GET', 'HEAD', 'POST']);
+        if ($admin) {
+            redirect('/admin/doi-mat-khau');
+            return;
+        }
+        if (!admin_recovery_available()) {
+            not_found();
+        }
+        admin_recovery_page($method);
         return;
     }
     if (!$admin) {
@@ -112,7 +125,35 @@ function admin_login_page(string $method): void
             return;
         }
     }
-    admin_view('login', ['title' => 'Đăng nhập quản trị', 'email' => $email, 'error' => $error]);
+    admin_view('login', ['title' => 'Đăng nhập quản trị', 'email' => $email, 'error' => $error,
+        'canRecover' => admin_recovery_available()]);
+}
+
+function admin_recovery_page(string $method): void
+{
+    $email = '';
+    $error = null;
+    if ($method === 'POST') {
+        verify_csrf();
+        $email = input($_POST, 'email');
+        $password = admin_password_input('password');
+        if (!admin_attempt_allowed('recovery:')) {
+            $error = 'Đã có quá nhiều lần thử. Vui lòng thử lại sau.';
+        } else {
+            $error = admin_password_error($password, admin_password_input('confirmation'));
+            if ($error === null) {
+                if (admin_recover_password($email, admin_password_input('recovery_code'), $password)) {
+                    admin_clear();
+                    admin_flash('Đã đặt mật khẩu mới. Hãy đăng nhập lại.');
+                    redirect('/admin/dang-nhap');
+                    return;
+                }
+                $error = 'Không thể đặt lại mật khẩu. Hãy kiểm tra email, mã khôi phục và chọn mật khẩu khác mật khẩu cũ.';
+            }
+            http_response_code(422);
+        }
+    }
+    admin_view('recovery', compact('email', 'error') + ['title' => 'Khôi phục mật khẩu']);
 }
 
 function admin_register_page(string $method, string $mode): void

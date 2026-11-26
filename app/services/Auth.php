@@ -51,11 +51,15 @@ function verify_csrf(): void
     }
 }
 
-function admin_attempt_allowed(): bool
+function admin_auth_key(): string
+{
+    return row("SELECT value FROM app_settings WHERE name='auth_key'")['value'];
+}
+
+function admin_attempt_allowed(string $scope = ''): bool
 {
     $window = intdiv(time(), 900) * 900;
-    $key = row("SELECT value FROM app_settings WHERE name='auth_key'")['value'];
-    $ipHash = hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown', $key);
+    $ipHash = hash_hmac('sha256', $scope . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'), admin_auth_key());
     $attempts = sqlite_write(db(), static function (PDO $connection) use ($ipHash, $window): int {
         $statement = $connection->prepare('INSERT INTO admin_login_limits (client_hash,window_start,attempts)
             VALUES (?,?,1) ON CONFLICT(client_hash,window_start) DO UPDATE SET attempts = min(attempts + 1, 65535)');

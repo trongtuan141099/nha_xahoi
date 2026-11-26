@@ -91,10 +91,12 @@ function home_page(): void
     $guides = rows('SELECT title,slug,excerpt,published_at FROM posts WHERE published_at <= CURRENT_TIMESTAMP
         ORDER BY published_at DESC,id DESC LIMIT 3');
     public_page('home', compact('regions', 'projects', 'guides', 'filters', 'isFiltered') + [
-        'title' => 'Tra cứu dự án nhà ở xã hội và công cụ tài chính',
-        'description' => 'Tìm dự án NOXH theo tỉnh thành, theo dõi thông tin hồ sơ, tính lịch trả góp và kiểm tra điều kiện mua.',
+        'title' => 'Tra cứu dự án nhà ở xã hội (NOXH)',
+        'description' => 'Tra cứu dự án nhà ở xã hội theo tỉnh thành, xem giá và lịch nhận hồ sơ đã công bố. Kiểm tra điều kiện mua, chuẩn bị giấy tờ và tính khoản vay.',
         'path' => query_path('/', ['trang' => !$isFiltered && $page > 1 ? $page : null]),
         'paginationPath' => '/', 'noindex' => $isFiltered,
+        'image' => '/assets/img/city.webp',
+        'schema' => !$isFiltered && $page === 1 ? homepage_schema() : [],
     ]);
 }
 
@@ -117,7 +119,7 @@ function province_page(string $slug): void
         'title' => $province['meta_title'] ?: 'Nhà ở xã hội tại ' . $province['name'],
         'description' => $province['meta_description'] ?: 'Tra cứu dự án nhà ở xã hội tại ' . $province['name'] . '.',
         'path' => query_path($path, ['trang' => $status === '' && $page > 1 ? $page : null]),
-        'paginationPath' => $path, 'filters' => ['trang-thai' => $status], 'noindex' => $status !== '',
+        'paginationPath' => $path, 'filters' => ['trang-thai' => $status], 'noindex' => $status !== '' || $projects['total'] === 0,
         'schema' => [breadcrumb_schema($crumbs)],
     ]);
 }
@@ -137,6 +139,7 @@ function project_page(string $slug): void
     public_page('projects/detail', compact('project', 'crumbs', 'body', 'toc', 'image', 'loanPath', 'path') + [
         'title' => $project['meta_title'] ?: $project['name'],
         'description' => $project['meta_description'] ?: $project['excerpt'],
+        'openGraphType' => 'article',
         'schema' => [breadcrumb_schema($crumbs), article_schema($project, $project['name'], $path, $image)],
     ]);
 }
@@ -147,8 +150,8 @@ function guide_index(): void
     $guides = listing(' FROM posts WHERE published_at <= CURRENT_TIMESTAMP', '*', 'published_at DESC,id DESC', [], $page, 12);
     $crumbs = [['Trang chủ', '/'], ['Cẩm nang', '/cam-nang']];
     public_page('guides/index', compact('guides', 'crumbs') + [
-        'title' => 'Cẩm nang nhà ở xã hội',
-        'description' => 'Hướng dẫn đọc thông báo dự án, chuẩn bị hồ sơ và theo dõi thủ tục mua nhà ở xã hội.',
+        'title' => 'Hồ sơ và thủ tục mua nhà ở xã hội',
+        'description' => 'Tìm hiểu hồ sơ mua nhà ở xã hội gồm những gì, cách đọc thông báo nhận hồ sơ và đối chiếu giấy tờ theo nhóm đối tượng.',
         'path' => query_path('/cam-nang', ['trang' => $page > 1 ? $page : null]),
         'paginationPath' => '/cam-nang', 'schema' => [breadcrumb_schema($crumbs)],
     ]);
@@ -166,6 +169,7 @@ function guide_detail(string $slug): void
     $image = content_image($post['cover_image_path']);
     public_page('guides/detail', compact('post', 'path', 'crumbs', 'body', 'toc', 'image') + [
         'title' => $post['meta_title'] ?: $post['title'], 'description' => $post['meta_description'] ?: $post['excerpt'],
+        'openGraphType' => 'article',
         'schema' => [breadcrumb_schema($crumbs), article_schema($post, $post['title'], $path, $image)],
     ]);
 }
@@ -176,8 +180,8 @@ function loan_page(): void
     $prefilled = filter_var(input($_GET, 'gia'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 1000000000000]]);
     $crumbs = [['Trang chủ', '/'], ['Tính lãi vay NOXH', $path]];
     public_page('tools/loan', compact('path', 'crumbs', 'prefilled') + [
-        'title' => 'Tính lãi vay và lịch trả góp nhà ở xã hội',
-        'description' => 'Ước tính tiền trả tháng đầu, tổng lãi và lịch trả góp theo dư nợ giảm dần hoặc trả đều hàng tháng.',
+        'title' => 'Tính lãi vay nhà ở xã hội và tiền trả góp',
+        'description' => 'Nhập giá căn hộ, tiền trả trước và lãi suất để tính tiền trả tháng đầu, tổng lãi và lịch trả nợ hằng tháng. So sánh hai cách trả góp và tải CSV.',
         'scripts' => ['https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js', '/assets/js/loan.js'],
         'schema' => [breadcrumb_schema($crumbs)],
     ]);
@@ -188,8 +192,8 @@ function eligibility_page(): void
     $path = '/cong-cu/kiem-tra-dieu-kien';
     $crumbs = [['Trang chủ', '/'], ['Kiểm tra điều kiện mua', $path]];
     public_page('tools/eligibility', compact('path', 'crumbs') + [
-        'title' => 'Kiểm tra điều kiện mua nhà ở xã hội',
-        'description' => 'Tự rà soát nhóm đối tượng, tình trạng nhà ở, thu nhập và giấy tờ cần chuẩn bị trong 5 bước.',
+        'title' => 'Điều kiện mua nhà ở xã hội: Kiểm tra 5 bước',
+        'description' => 'Kiểm tra sơ bộ điều kiện mua nhà ở xã hội theo nhóm đối tượng, tình trạng nhà ở và thu nhập. Xem danh sách giấy tờ cần chuẩn bị trong 5 bước.',
         'scripts' => ['/assets/js/eligibility.js'], 'schema' => [breadcrumb_schema($crumbs)],
     ]);
 }
@@ -225,7 +229,9 @@ function sitemap_page(): void
         array_keys(legal_pages())), null);
     foreach (['provinces' => '/tinh-thanh/', 'projects' => '/du-an/', 'posts' => '/cam-nang/'] as $table => $prefix) {
         $sql = $table === 'provinces'
-            ? 'SELECT slug, NULL AS lastmod FROM provinces'
+            ? 'SELECT r.slug, NULL AS lastmod FROM provinces r WHERE EXISTS (
+                SELECT 1 FROM projects p JOIN provinces area ON area.id=p.province_id
+                WHERE (area.id=r.id OR area.parent_id=r.id) AND p.published_at <= CURRENT_TIMESTAMP)'
             : "SELECT slug, max(updated_at,published_at) AS lastmod FROM $table WHERE published_at <= CURRENT_TIMESTAMP";
         foreach (rows($sql) as $item) {
             $paths[$prefix . $item['slug']] = $item['lastmod'];

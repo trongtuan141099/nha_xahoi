@@ -35,7 +35,7 @@ img { display: block; max-width: 100%; }
 .header-inner, .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
 .header-inner { min-height: 76px; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--navy-deep); font-weight: 650; font-size: 1.2rem; white-space: nowrap; text-decoration: none; }
-.brand-icon { display: grid; place-items: center; width: 38px; height: 38px; background: var(--navy); color: white; border-radius: 11px; font-size: 1.6rem; line-height: 1; }
+.brand-icon { flex: none; width: 38px; height: 38px; }
 .main-nav, .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(.65rem, 2vw, 1.75rem); }
 .main-nav a, .text-button { text-decoration: none; color: var(--navy-deep); font-size: .92rem; font-weight: 650; }
 .main-nav .nav-action { background: var(--soft); border-radius: 9px; padding: .45rem .78rem; }

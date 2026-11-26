@@ -1,5 +1,36 @@
 <?php
 
+const NOXH_SITE_NAME = 'An Cư NOXH';
+const NOXH_LOGO = '/assets/img/an-cu-noxh.png';
+
+function publisher_schema(): array
+{
+    return [
+        '@type' => 'Organization', '@id' => absolute_url('/#ban-bien-tap'),
+        'name' => NOXH_SITE_NAME, 'url' => absolute_url('/'), 'logo' => absolute_url(NOXH_LOGO),
+    ];
+}
+
+function homepage_schema(): array
+{
+    $publisher = publisher_schema();
+    $schemas = [['@context' => 'https://schema.org'] + $publisher];
+    if (app_config()['base_path'] === '') {
+        $schemas[] = [
+            '@context' => 'https://schema.org', '@type' => 'WebSite',
+            'name' => NOXH_SITE_NAME, 'url' => absolute_url('/'), 'inLanguage' => 'vi',
+            'publisher' => ['@id' => $publisher['@id']],
+        ];
+    }
+    return $schemas;
+}
+
+function google_verification_token(): ?string
+{
+    $token = noxh_env('NOXH_GOOGLE_SITE_VERIFICATION');
+    return preg_match('~^[a-zA-Z0-9_-]{1,256}$~D', $token) ? $token : null;
+}
+
 function json_value($value): string
 {
     return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG
@@ -20,7 +51,8 @@ function article_schema(array $item, string $heading, string $path, ?string $ima
     $article = [
         '@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $heading,
         'description' => $item['excerpt'], 'inLanguage' => 'vi',
-        'author' => ['@type' => 'Organization', 'name' => 'Ban biên tập An Cư NOXH', 'url' => absolute_url('/gioi-thieu')],
+        'author' => ['@type' => 'Organization', 'name' => 'Ban biên tập ' . NOXH_SITE_NAME, 'url' => absolute_url('/gioi-thieu')],
+        'publisher' => publisher_schema(),
         'mainEntityOfPage' => absolute_url($path), 'datePublished' => utc_iso($item['published_at']),
         'dateModified' => utc_iso(max($item['published_at'], $item['updated_at'])),
     ];
