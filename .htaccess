@@ -1,0 +1,32 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<FilesMatch "(?i)(^\.|^config\.php(?:\.|$)|^readme(?:\.|$)|\.(?:sql|ini|log|bak)(?:\.|$)|\.(?:sqlite3?|db)(?:-(?:wal|shm|journal))?(?:\.|$))">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+
+# ACME HTTP-01 được truy cập qua HTTP khi cấp chứng chỉ TLS.
+RewriteRule ^\.well-known/acme-challenge/[a-zA-Z0-9_-]+$ - [END]
+
+# Thư mục nội bộ chỉ được đọc từ PHP hoặc CLI.
+RewriteRule ^(?:app|views|bin|storage|tests)(?:/|$) - [F,NC]
+RewriteRule (?:^|/)\. - [F]
+RewriteRule ^uploads/(?!projects/[a-zA-Z0-9_-]+\.(?:avif|webp|jpe?g|png)$).+$ - [F,NC]
+
+# Chấp nhận tên máy chủ hợp lệ; bỏ cổng HTTP khi chuyển sang HTTPS.
+RewriteCond %{HTTP_HOST} !^(?:[a-z0-9][a-z0-9.-]*|\[::1\])(?::[0-9]{1,5})?$ [NC]
+RewriteRule ^ - [R=400,END]
+
+# XAMPP cục bộ có thể chạy qua HTTP, chỉ khi kết nối đến từ loopback.
+RewriteCond %{HTTPS} !=on
+RewriteCond expr "! ((%{CONN_REMOTE_ADDR} -ipmatch '127.0.0.0/8' || %{CONN_REMOTE_ADDR} -ipmatch '::1/128') && req('Host') =~ m#^(localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?$#i)"
+RewriteCond %{HTTP_HOST} ^([a-z0-9][a-z0-9.-]*|\[::1\])(?::[0-9]{1,5})?$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=308,END,NE]
+
+# Trang chủ, dự án, tỉnh thành, cẩm nang, công cụ, pháp lý, SEO và Admin.
+# index.php đọc đường dẫn từ REQUEST_URI và trả HTTP 404 cho URL không khớp.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [END]
